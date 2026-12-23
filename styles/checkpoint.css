@@ -321,6 +321,17 @@ body {
     color: var(--text-white);
 }
 
+/* Visible keyboard focus styles */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 3px;
+}
+
 .start-warning {
     color: #888;
     font-size: 1rem;

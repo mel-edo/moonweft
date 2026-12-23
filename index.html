@@ -1,13 +1,27 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>moonweft</title>
+    <meta name="description" content="moonweft — meledo's personal corner of the web. Projects, notes, photos, music, a Game Boy emulator, and other experiments.">
+    <link rel="canonical" href="https://meledo.me/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="moonweft">
+    <meta property="og:title" content="moonweft">
+    <meta property="og:description" content="moonweft — meledo's personal corner of the web. Projects, notes, photos, music, a Game Boy emulator, and other experiments.">
+    <meta property="og:url" content="https://meledo.me/">
+    <meta property="og:image" content="https://meledo.me/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="moonweft">
+    <meta name="twitter:description" content="moonweft — meledo's personal corner of the web. Projects, notes, photos, music, a Game Boy emulator, and other experiments.">
+    <meta name="twitter:image" content="https://meledo.me/assets/og-image.png">
+    <meta name="theme-color" content="#111116">
+    <link rel="stylesheet" href="styles/fonts.css">
     <link rel="stylesheet" href="styles/base.css">
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=VT323&display=swap"
-        rel="stylesheet">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 </head>
 
@@ -50,7 +64,7 @@
                                     BOARD
                                 </a>
                             </div>
-                            <p class="code-tidbit"><a target="_blank" href="https://copyheart.org/manifesto/">Copying is
+                            <p class="code-tidbit"><a target="_blank" rel="noopener noreferrer" href="https://copyheart.org/manifesto/">Copying is
                                     an act of love</a>. If you liked anything here, feel free to copy.<br>The code here
                                 is free and open source under GPLv3.</p>
                         </div>
@@ -252,7 +266,7 @@
                 <div class="card polar-panel">
                     <div class="polar-header">[cool gif I found]</div>
                     <div class="polar-visual">
-                        <div class="polar-gif" data-tooltip="yo"><img src="assets/bongo-cat-polar-bear.gif" alt="cool gif"></div>
+                        <div class="polar-gif" data-tooltip="yo" role="button" tabindex="0" aria-label="Toggle cool gif message"><img src="assets/bongo-cat-polar-bear.gif" alt="Bongo cat and polar bear gif"></div>
                     </div>
                 </div>
 
@@ -316,7 +330,7 @@
 
             const visualElement = document.getElementById('mw-visual');
             if (visualElement) {
-                visualElement.innerHTML = `<img src="assets/moon${phaseIndex}.png" width="96" style="image-rendering: pixelated; display: block;">`;
+                visualElement.innerHTML = `<img src="assets/moon${phaseIndex}.png" width="96" alt="${phaseNames[phaseIndex]} moon phase" style="image-rendering: pixelated; display: block;">`;
             }
         }
         updateMoonPhase();
@@ -610,6 +624,11 @@
                     link.addEventListener('click', (e) => {
                         e.preventDefault(); // Stop normal navigation
 
+                        // Load the preview iframe only when the transition is actually used
+                        if (!secretFrame.getAttribute('src')) {
+                            secretFrame.src = 'projects.html';
+                        }
+
                         // 3. Show the video overlay, play it, and BLOCK other clicks
                         videoOverlay.style.display = 'block';
                         // Turn on pointer events so the overlay acts like a shield, 
@@ -662,13 +681,13 @@
 
     <footer class="site-footer">
         <p>♡2026 moonweft &nbsp;&bull;&nbsp; <span class="mail"><a href="mailto:meledo@duck.com"
-                    target="_blank">meledo@duck.com</a></span></p>
+                    target="_blank" rel="noopener noreferrer">meledo@duck.com</a></span></p>
     </footer>
 
     <script src="scripts/oneko.js"></script>
     <script src="scripts/tooltip.js"></script>
 
-    <iframe id="secret-projects-frame" src="projects.html"
+    <iframe id="secret-projects-frame" title="Projects transition preview" aria-hidden="true" tabindex="-1"
         style="opacity: 0; pointer-events: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; border: none; z-index: 2147483646;"></iframe>
 
     <div id="transition-overlay"
@@ -724,10 +743,17 @@
 
             const polarGif = document.querySelector('.polar-gif');
             if (polarGif) {
-                polarGif.addEventListener('click', () => {
+                const togglePolarHeader = () => {
                     const header = document.querySelector('.polar-header');
                     if (header) {
                         header.textContent = header.textContent === '[yo!]' ? '[cool gif I found]' : '[yo!]';
+                    }
+                };
+                polarGif.addEventListener('click', togglePolarHeader);
+                polarGif.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        togglePolarHeader();
                     }
                 });
             }

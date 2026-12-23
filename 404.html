@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 ~ lost in the static ~ moonweft</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#111116">
+    <link rel="stylesheet" href="styles/fonts.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <style>
+        :root {
+            --bg: #111116;
+            --panel: #1a1a24;
+            --border: #4a4a5e;
+            --text: #e0e0e0;
+            --accent: #b4befe;
+            --gold: #f9e2af;
+            --pink: #f2cdcd;
+            --red: #f38ba8;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; min-height: 100%; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'VT323', monospace;
+            font-size: 1.4rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent, transparent 50%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.2));
+            background-size: 100% 2px;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .terminal {
+            position: relative;
+            width: min(680px, 100%);
+            background: var(--panel);
+            border: 2px solid var(--border);
+            box-shadow: 8px 8px 0 #000;
+            padding: 0;
+        }
+        .title-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.5rem 0.9rem;
+            background: #2a2a35;
+            border-bottom: 2px solid var(--border);
+            color: var(--accent);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+        .title-bar .dots { color: var(--border); letter-spacing: 3px; }
+        .content {
+            padding: 2rem 1.5rem 1.75rem;
+            text-align: center;
+        }
+        .moon-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-bottom: 0.75rem;
+        }
+        .moon-row img {
+            width: 64px;
+            height: 64px;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 0 12px rgba(180, 190, 254, 0.35));
+        }
+        .code {
+            font-size: clamp(4rem, 14vw, 7rem);
+            line-height: 0.8;
+            color: var(--red);
+            text-shadow: 4px 4px 0 #000;
+            letter-spacing: 4px;
+        }
+        h1 {
+            margin: 0.5rem 0 0.75rem;
+            color: var(--gold);
+            font-size: clamp(1.6rem, 5vw, 2.2rem);
+            font-weight: 400;
+            letter-spacing: 2px;
+        }
+        p {
+            margin: 0 auto 1.3rem;
+            max-width: 48ch;
+            color: #aaa;
+            line-height: 1.45;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .nav-links a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--accent);
+        }
+        .nav-links a:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        .footer-note {
+            margin: 0;
+            color: #6c7086;
+            font-size: 0.95rem;
+        }
+        a:focus-visible,
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    <main class="terminal" role="main">
+        <div class="title-bar">
+            <span>user@moonweft: ~/lost</span>
+            <span class="dots">_ □ ×</span>
+        </div>
+        <div class="content">
+            <div class="moon-row">
+                <img src="assets/moon4.png" alt="Pixel moon">
+                <div class="code">404</div>
+                <img src="assets/moon0.png" alt="New moon">
+            </div>
+            <h1>SIGNAL LOST // PAGE NOT FOUND</h1>
+            <p>This page drifted off into the static. It may have been moved, deleted, or never existed in the first place.</p>
+            <nav class="nav-links" aria-label="Site pages">
+                <a href="/">[home]</a>
+                <a href="/projects.html">[projects]</a>
+                <a href="/media.html">[media]</a>
+                <a href="/community.html">[board]</a>
+                <a href="/notes.html">[blog]</a>
+                <a href="/emulator.html">[emulator]</a>
+            </nav>
+            <p class="footer-note">♡ moonweft &nbsp;•&nbsp; try returning to a known checkpoint</p>
+        </div>
+    </main>
+</body>
+</html>

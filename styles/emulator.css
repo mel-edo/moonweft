@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
-
 :root {
     --bg-color: #e5d9f2;
     --gb-shell: #68217a;
@@ -71,6 +69,18 @@ body.gb-theme {
 
 .custom-file-upload:active {
     background-color: #777;
+}
+
+/* Visible keyboard focus styles */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+label:focus-within,
+[tabindex]:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid var(--gb-shell);
+    outline-offset: 3px;
 }
 
 .gameboy {

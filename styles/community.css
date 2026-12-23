@@ -1993,3 +1993,15 @@ body {
         padding: 3px 3px;
     }
 }
+
+/* Visible keyboard focus styles */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}

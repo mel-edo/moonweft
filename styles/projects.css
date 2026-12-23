@@ -256,6 +256,15 @@ body {
     box-shadow: 0 0 0 4px rgba(240,240,240,0.35), 8px 8px 0px var(--p5-red);
 }
 
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid var(--p5-white);
+    outline-offset: 3px;
+    box-shadow: 4px 4px 0px var(--p5-red);
+}
+
 body.heist-success .target-card,
 body.heist-success .project-panel {
     animation: none;

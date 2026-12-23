@@ -3,10 +3,25 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Internet Checkpoint</title>
+        <title>Internet Checkpoint ~ moonweft</title>
+        <meta name="description" content="Internet Checkpoint — a cozy rest stop on moonweft with rotating music, track trivia, and archived checkpoints.">
+        <link rel="canonical" href="https://meledo.me/checkpoint.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="moonweft">
+        <meta property="og:title" content="Internet Checkpoint ~ moonweft">
+        <meta property="og:description" content="Internet Checkpoint — a cozy rest stop on moonweft with rotating music, track trivia, and archived checkpoints.">
+        <meta property="og:url" content="https://meledo.me/checkpoint.html">
+        <meta property="og:image" content="https://meledo.me/assets/og-image.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Internet Checkpoint ~ moonweft">
+        <meta name="twitter:description" content="Internet Checkpoint — a cozy rest stop on moonweft with rotating music, track trivia, and archived checkpoints.">
+        <meta name="twitter:image" content="https://meledo.me/assets/og-image.png">
+        <meta name="theme-color" content="#000000">
+        <link rel="stylesheet" href="styles/fonts.css">
         <link rel="stylesheet" href="styles/checkpoint.css">
         <link rel="icon" type="image/png" size="32x32" href="assets/bonfire.png">
-        <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     </head>
     <body>
         <div class="video-background">
@@ -17,7 +32,7 @@
 
         <div id="start-screen">
             <div class="start-wrapper">
-                <div class="start-btn">
+                <div class="start-btn" role="button" tabindex="0" aria-label="Enter checkpoint">
                     [ ENTER? ]
                 </div>
                 <div class="start-warning">
@@ -106,7 +121,7 @@
                 <div class="info-card">
                     <div class="info-header">ABOUT</div>
                     <div class="info-content">
-                        <p>I was inspired to make this checkpoint thing by an instagram page called <a target="_blank" href="https://www.instagram.com/intercheckpoint/">@intercheckpoint</a>.</p>
+                        <p>I was inspired to make this checkpoint thing by an instagram page called <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/intercheckpoint/">@intercheckpoint</a>.</p>
                         <p>Go ahead and check them out!</p>
                         <p>I'll update this and add more music whenever I feel like it.</p>
                         <p style="margin-top: 10px; color: #888;">&gt; Feel free to stay as long as you need.</p>
@@ -389,8 +404,17 @@
                     const globalIndex = startIndex + idx;
                     const row = document.createElement('div');
                     row.className = 'save-file' + (globalIndex === currentTrackIndex ? ' active-track' : '');
+                    row.setAttribute('role', 'button');
+                    row.setAttribute('tabindex', '0');
+                    row.setAttribute('aria-label', `Load checkpoint ${item.id}: ${item.songTitle}`);
                     row.addEventListener('click', () => {
                         loadCheckpoint(item, globalIndex);
+                    });
+                    row.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            loadCheckpoint(item, globalIndex);
+                        }
                     });
                     row.innerHTML = `
                         <div class="save-row-top">
@@ -454,8 +478,14 @@
             }
 
             startBtn.addEventListener('click', enterCheckpoint);
+            startBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    enterCheckpoint();
+                }
+            });
             window.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !hasEntered) {
                     enterCheckpoint();
                 }
             });

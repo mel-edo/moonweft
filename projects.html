@@ -4,7 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects Archive</title>
+    <title>Projects Archive ~ moonweft</title>
+    <meta name="description" content="The moonweft project archive — a Persona 5-styled dossier of things meledo has built: SIFT-VIDEO, a Rust Game Boy emulator, PatchWire, WarpGate, dsync, and more.">
+    <link rel="canonical" href="https://meledo.me/projects.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="moonweft">
+    <meta property="og:title" content="Projects Archive ~ moonweft">
+    <meta property="og:description" content="The moonweft project archive — a Persona 5-styled dossier of things meledo has built: SIFT-VIDEO, a Rust Game Boy emulator, PatchWire, WarpGate, dsync, and more.">
+    <meta property="og:url" content="https://meledo.me/projects.html">
+    <meta property="og:image" content="https://meledo.me/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Projects Archive ~ moonweft">
+    <meta name="twitter:description" content="The moonweft project archive — a Persona 5-styled dossier of things meledo has built: SIFT-VIDEO, a Rust Game Boy emulator, PatchWire, WarpGate, dsync, and more.">
+    <meta name="twitter:image" content="https://meledo.me/assets/og-image.png">
+    <meta name="theme-color" content="#d91c1c">
     <link rel="stylesheet" href="styles/projects.css">
     <link rel="icon" type="image/png" href="assets/star.png">
 </head>
@@ -183,7 +198,7 @@
                         </header>
                         <div class="cc-content-flow">
                             <div class="cc-body">${proj.longDesc}</div>
-                            ${proj.image ? `<img src="${proj.image}" alt="preview" class="cc-image">` : ''}
+                            ${proj.image ? `<img src="${proj.image}" alt="${proj.title} preview" class="cc-image" loading="lazy" decoding="async">` : ''}
                             <div class="cc-actions">
                                 <a href="${proj.repo}" target="_blank" rel="noopener noreferrer" class="repo-link">VISIT REPO</a>
                             </div>
