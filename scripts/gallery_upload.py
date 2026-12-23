@@ -211,6 +211,7 @@ def main():
 
     gallery_json = data_dir / "gallery-data.json"
     overrides_json = data_dir / "gallery-overrides.json"
+    meta_json = data_dir / "gallery-meta.json"
 
     print("Moonweft Gallery Processor")
     print("==========================")
@@ -218,9 +219,11 @@ def main():
     print(f"Output    : {output_dir}")
     print(f"Gallery   : {gallery_json}")
     print(f"Overrides : {overrides_json}")
+    print(f"Meta      : {meta_json}")
     print()
 
     overrides = load_overrides(overrides_json)
+    gallery_meta = load_overrides(meta_json)
 
     files = sorted(
         path
@@ -302,14 +305,25 @@ def main():
                 thumb_destination,
             )
 
-        gallery.append({
+        meta = gallery_meta.get(source.stem, {}) if isinstance(gallery_meta, dict) else {}
+        if not isinstance(meta, dict):
+            meta = {}
+
+        entry = {
             "id": source.stem,
             "url": relative_url,
             "thumb": relative_thumb,
-            "alt": f"Photo taken on "
-                   f"{photo_date.strftime('%B %-d, %Y')}",
+            "alt": meta.get("alt") or meta.get("caption") or (
+                f"Photo taken on "
+                f"{photo_date.strftime('%B %-d, %Y')}"
+            ),
             "date": photo_date.isoformat(),
-        })
+        }
+        if meta.get("caption"):
+            entry["caption"] = str(meta["caption"])
+        if meta.get("location"):
+            entry["location"] = str(meta["location"])
+        gallery.append(entry)
 
     # Newest first.
     gallery.sort(

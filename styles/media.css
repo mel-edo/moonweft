@@ -535,6 +535,7 @@ body.retro-body {
 }
 
 .lightbox-img-frame {
+    position: relative;
     background: #111113;
     padding: 0.5rem;
     display: flex;
@@ -564,6 +565,40 @@ body.retro-body {
     transition: opacity 0.22s ease;
 }
 
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 2.4rem;
+    height: 3.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: var(--font-pixel);
+    font-size: 2rem;
+    line-height: 1;
+    color: #fff;
+    background: rgba(29, 53, 87, 0.88);
+    border: 2px solid var(--border-dark);
+    box-shadow: 2px 2px 0 var(--border-dark);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.lightbox-nav:hover:not(:disabled) {
+    background: var(--sonic-red);
+}
+
+.lightbox-nav:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.lightbox-nav.prev { left: 0.75rem; }
+.lightbox-nav.next { right: 0.75rem; }
+
 .lightbox-caption {
     padding: 0.6rem 0.8rem;
     font-family: var(--font-pixel);
@@ -572,32 +607,80 @@ body.retro-body {
     border-top: 2px solid var(--border-dark);
     color: var(--text-main);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    gap: 0.15rem;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
+    text-align: center;
+}
+
+.lightbox-caption .caption-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .lightbox-caption .caption-date,
-.lightbox-caption .caption-id {
+.lightbox-caption .caption-id,
+.lightbox-caption .caption-location {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.lightbox-caption .caption-location {
+    color: var(--sonic-blue);
+}
+
+.lightbox-caption .caption-text {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.photo-date.has-location {
+    color: var(--sonic-blue);
+}
+
+.photo-caption {
+    padding: 0 0.75rem 0.6rem;
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text-muted);
 }
 
 .win-close {
     cursor: pointer;
     background: var(--sonic-red);
     color: white;
-    padding: 0 0.4rem;
+    padding: 0 0.45rem;
+    font-family: var(--font-pixel);
+    font-size: 1.25rem;
     font-weight: bold;
     border: 1px solid var(--border-dark);
     line-height: 1.1;
+}
+
+/* Visible keyboard focus styles */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible,
+[role="button"]:focus-visible {
+    outline: 3px solid var(--sonic-red);
+    outline-offset: 3px;
 }
 
 .win-close:hover {
