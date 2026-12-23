@@ -3,9 +3,25 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>~/notes</title>
+        <title>{{ title }} ~ moonweft</title>
+        <meta name="description" content="{{ description }}">
+        <link rel="canonical" href="{{ canonical }}">
+        <meta property="og:type" content="article">
+        <meta property="og:site_name" content="moonweft">
+        <meta property="og:title" content="{{ title }} ~ moonweft">
+        <meta property="og:description" content="{{ description }}">
+        <meta property="og:url" content="{{ canonical }}">
+        <meta property="og:image" content="https://meledo.me/assets/og-image.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ title }} ~ moonweft">
+        <meta name="twitter:description" content="{{ description }}">
+        <meta name="twitter:image" content="https://meledo.me/assets/og-image.png">
+        <meta name="theme-color" content="#181926">
+        <link rel="stylesheet" href="../styles/fonts.css">
         <link rel="stylesheet" href="../styles/notes.css">
-        <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;700&family=JetBrains+Mono:wght@400;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="../styles/syntax.css">
         <link rel="icon" type="image/png" href="../assets/bocchi.png">
     </head>
 
@@ -17,7 +33,7 @@
             <header class="blueprint-header">
                 <div class="spec-box"><span class="label">PROJECT:</span>BLOG<br><span class="label">UNIT:</span>02</div>
                 <h1 class="signal-text">{{ title }}</h1>
-                <div class="spec-box right"><span class="label">DATE:</span> {{ date }}<br><span class="label">TAG:</span> {{ tags }}</div>
+                <div class="spec-box right"><span class="label">DATE:</span> {{ date }}<br><span class="label">TAG:</span> {{ tags }}<br><span class="label">READ:</span> {{ reading_time }} MIN</div>
             </header>
 
             <nav class="amp-head-nav">
@@ -39,9 +55,16 @@
 
             <main class="monitor-screen">
                 <div class="screen-glare"></div>
-                <div class="markdown-body">
-                    {{ content }}
+                <div class="post-layout">
+                    <aside class="toc-panel" aria-label="Table of contents">
+                        <div class="toc-heading">// TRACKLIST</div>
+                        {{ toc }}
+                    </aside>
+                    <div class="markdown-body">
+                        {{ content }}
+                    </div>
                 </div>
+{{ post_navigation }}
             </main>
         </div>
     </body>

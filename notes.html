@@ -3,9 +3,24 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>~/notes</title>
+        <title>~/notes ~ moonweft</title>
+        <meta name="description" content="~/notes — meledo's blog about building moonweft, programming projects, and indie web experiments.">
+        <link rel="canonical" href="https://meledo.me/notes.html">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="moonweft">
+        <meta property="og:title" content="~/notes ~ moonweft">
+        <meta property="og:description" content="~/notes — meledo's blog about building moonweft, programming projects, and indie web experiments.">
+        <meta property="og:url" content="https://meledo.me/notes.html">
+        <meta property="og:image" content="https://meledo.me/assets/og-image.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="~/notes ~ moonweft">
+        <meta name="twitter:description" content="~/notes — meledo's blog about building moonweft, programming projects, and indie web experiments.">
+        <meta name="twitter:image" content="https://meledo.me/assets/og-image.png">
+        <meta name="theme-color" content="#181926">
+        <link rel="stylesheet" href="styles/fonts.css">
         <link rel="stylesheet" href="styles/notes.css">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&family=Permanent+Marker&family=Teko:wght@600&display=swap">
         <link rel="icon" type="image/png" size="32x32" href="assets/bocchi.png">
     </head>
 
@@ -74,6 +89,15 @@
                 <div class="rack-screw bottom-right"></div>
             </nav>
 
+            <section class="notes-index" aria-label="Notes archive and tag filters">
+                <div class="notes-index-header">
+                    <span class="notes-index-title">SIGNAL ROUTER</span>
+                    <span class="notes-index-count" id="notes-count">-- TRANSMISSIONS</span>
+                </div>
+                <div class="tag-filter" id="tag-filter" role="group" aria-label="Filter notes by tag"></div>
+                <div class="notes-archive" id="notes-archive" aria-label="Notes archive"></div>
+            </section>
+
             <main class="pedalboard">
                 <div class="cable-line"></div>
 
@@ -119,13 +143,13 @@
                     <div class="rack-screw bottom-right-1"></div>
 
                     <div class="kessoku-sticker">
-                        <img src="assets/kessoku.gif">
+                        <img src="assets/kessoku.gif" alt="Kessoku Band sticker">
                     </div>
                     <div class="bocchi-sticker">
-                        <img src="assets/bocchi.png">
+                        <img src="assets/bocchi.png" alt="Bocchi sticker">
                     </div>
 
-                    <button id="prev-btn" class="tape-btn" onclick="changeBank(-1)" title="Rewind">
+                    <button id="prev-btn" class="tape-btn" onclick="changeBank(-1)" title="Rewind" aria-label="Previous page of notes">
                         <span class="switch-label">◄◄</span>
                     </button>
 
@@ -147,7 +171,7 @@
                         </div>
                     </div>
 
-                    <button id="next-btn" class="tape-btn" onclick="changeBank(1)" title="Fast Forward">
+                    <button id="next-btn" class="tape-btn" onclick="changeBank(1)" title="Fast Forward" aria-label="Next page of notes">
                         <span class="switch-label">►►</span>
                     </button>
                 </div>
@@ -156,39 +180,110 @@
 
         <script>
             let allNotes = [];
+            let filteredNotes = [];
+            let activeTag = 'all';
             let currentBank = 1;
             const NOTES_PER_BANK = 3;
+
+            const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+
+            const getYear = dateStr => {
+                const match = String(dateStr || '').match(/\b\d{4}\b/);
+                return match ? match[0] : '----';
+            };
 
             fetch('data/notes.json')
                 .then(res => res.json())
                 .then(data => {
-                    allNotes = data;
-                    renderBank(currentBank);
+                    allNotes = Array.isArray(data) ? data : [];
+                    applyFilter();
+                })
+                .catch(err => {
+                    console.error('Failed to load notes:', err);
+                    document.getElementById('notes-list').innerHTML = `
+                        <article class="pedal-box empty-notes">
+                            <p>[ SIGNAL LOST ] // couldn't load notes</p>
+                        </article>`;
                 });
+
+            function getAllTags() {
+                const tags = new Set();
+                allNotes.forEach(note => (note.tags || []).forEach(tag => tags.add(String(tag))));
+                return Array.from(tags).sort((a, b) => a.localeCompare(b));
+            }
+
+            function renderTagFilter() {
+                const container = document.getElementById('tag-filter');
+                if (!container) return;
+                const tags = ['all', ...getAllTags()];
+                container.innerHTML = tags.map(tag => {
+                    const label = tag === 'all' ? 'ALL' : tag.toUpperCase();
+                    const pressed = tag.toLowerCase() === activeTag.toLowerCase() ? 'true' : 'false';
+                    return `<button type="button" class="tag-filter-btn" data-tag="${escapeHtml(tag)}" aria-pressed="${pressed}">${escapeHtml(label)}</button>`;
+                }).join('');
+            }
+
+            function applyFilter() {
+                const tag = activeTag.toLowerCase();
+                filteredNotes = activeTag === 'all'
+                    ? allNotes.slice()
+                    : allNotes.filter(note => (note.tags || []).some(t => String(t).toLowerCase() === tag));
+                currentBank = 1;
+                renderTagFilter();
+                renderBank(currentBank);
+                renderArchive();
+                const countEl = document.getElementById('notes-count');
+                if (countEl) {
+                    countEl.textContent = `${filteredNotes.length} / ${allNotes.length} TRANSMISSIONS`;
+                }
+            }
 
             function renderBank(bank) {
                 const container = document.getElementById('notes-list');
                 container.innerHTML = '';
 
+                if (filteredNotes.length === 0) {
+                    container.innerHTML = `
+                        <article class="pedal-box empty-notes">
+                            <div class="pedal-display">
+                                <span class="date">NO SIGNAL</span>
+                                <span class="id">#---</span>
+                            </div>
+                            <p>NO NOTES MATCH THIS FILTER // TRY ANOTHER CHANNEL</p>
+                        </article>`;
+                    document.getElementById('current-bank-num').innerText = '000';
+                    document.getElementById('prev-btn').disabled = true;
+                    document.getElementById('next-btn').disabled = true;
+                    return;
+                }
+
                 const start = (bank - 1) * NOTES_PER_BANK;
                 const end = start + NOTES_PER_BANK;
-                const notesToSHow = allNotes.slice(start, end);
+                const notesToShow = filteredNotes.slice(start, end);
 
-                notesToSHow.forEach((note, index) => {
-                    const realIndex = allNotes.length - (start + index); 
-                    
+                notesToShow.forEach(note => {
+                    const sourceIndex = allNotes.indexOf(note);
+                    const realIndex = allNotes.length - sourceIndex;
+                    const tags = (note.tags || []).map(t =>
+                        `<button type="button" class="tag tag-btn" data-tag="${escapeHtml(t)}">[${escapeHtml(String(t).toUpperCase())}]</button>`
+                    ).join('');
+                    const readTime = note.readTime ? `<span class="read-time">~${escapeHtml(note.readTime)} MIN</span>` : '';
+
                     const article = document.createElement('article');
                     article.className = 'pedal-box';
                     article.innerHTML = `
                         <div class="screw top-left">+</div>
                         <div class="screw top-right">+</div>
                         <div class="pedal-display">
-                            <span class="date">${note.date}</span>
+                            <span class="date">${escapeHtml(note.date)}</span>
                             <span class="id">#${String(realIndex).padStart(3, '0')}</span>
+                            ${readTime}
                         </div>
-                        <h2 class="pedal-title"><a href="${note.url}">${note.title}</a></h2>
+                        <h2 class="pedal-title"><a href="${escapeHtml(note.url)}">${escapeHtml(note.title)}</a></h2>
                         <div class="tags">
-                            ${note.tags.map(t => `<span class="tag">[${t.toUpperCase()}]</span>`).join('')}
+                            ${tags}
                         </div>
                         <div class="stomp-switch"></div>
                         <div class="screw bottom-left">+</div>
@@ -198,20 +293,71 @@
                 });
 
                 document.getElementById('current-bank-num').innerText = String(bank).padStart(3, '0');
-                
                 document.getElementById('prev-btn').disabled = (bank === 1);
-                
-                document.getElementById('next-btn').disabled = (end >= allNotes.length);
+                document.getElementById('next-btn').disabled = (end >= filteredNotes.length);
             }
+
+            function renderArchive() {
+                const container = document.getElementById('notes-archive');
+                if (!container) return;
+
+                if (filteredNotes.length === 0) {
+                    container.innerHTML = `<div class="archive-empty">NO MATCHING TRANSMISSIONS IN ARCHIVE</div>`;
+                    return;
+                }
+
+                const byYear = new Map();
+                filteredNotes.forEach(note => {
+                    const year = getYear(note.date);
+                    if (!byYear.has(year)) byYear.set(year, []);
+                    byYear.get(year).push(note);
+                });
+
+                const years = Array.from(byYear.keys()).sort((a, b) => Number(b) - Number(a));
+                const filterLabel = activeTag === 'all' ? 'ALL' : activeTag.toUpperCase();
+
+                container.innerHTML = `
+                    <div class="archive-label">ARCHIVE // ${escapeHtml(filterLabel)}</div>
+                    ${years.map(year => `
+                        <div class="archive-year">
+                            <div class="archive-year-label">${escapeHtml(year)}</div>
+                            <ul class="archive-list">
+                                ${byYear.get(year).map(note => `
+                                    <li>
+                                        <a class="archive-link" href="${escapeHtml(note.url)}">
+                                            <span class="archive-date">${escapeHtml(note.date)}</span>
+                                            <span class="archive-title">${escapeHtml(note.title)}</span>
+                                            ${note.readTime ? `<span class="archive-meta">~${escapeHtml(note.readTime)}M</span>` : ''}
+                                        </a>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `).join('')}
+                `;
+            }
+
+            document.getElementById('tag-filter').addEventListener('click', (e) => {
+                const btn = e.target.closest('.tag-filter-btn');
+                if (!btn) return;
+                activeTag = btn.dataset.tag || 'all';
+                applyFilter();
+            });
+
+            document.getElementById('notes-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('.tag-btn');
+                if (!btn) return;
+                activeTag = btn.dataset.tag || 'all';
+                applyFilter();
+            });
 
             function changeBank(direction) {
                 const newBank = currentBank + direction;
                 if (newBank < 1) return;
-                if ((newBank - 1) * NOTES_PER_BANK >= allNotes.length) return;
+                if ((newBank - 1) * NOTES_PER_BANK >= filteredNotes.length) return;
 
                 currentBank = newBank;
                 renderBank(currentBank);
-                
                 document.querySelector('.pedalboard').scrollIntoView({ behavior: 'smooth' });
             }
         </script>

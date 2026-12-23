@@ -5,6 +5,8 @@
         "url": "posts/Hello World.html",
         "tags": [
             "personal"
-        ]
+        ],
+        "readTime": 1,
+        "description": "So I finally made the blog section"
     }
 ]
