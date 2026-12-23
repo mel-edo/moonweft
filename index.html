@@ -164,16 +164,16 @@
                 <div class="card music-card">
                     <div class="music-header">
                         <span class="music-icon">[♫]</span>
-                        <span id="lf-status">[OFFLINE]</span>
+                        <span id="lb-status">[OFFLINE]</span>
                     </div>
 
                     <div class="music-info">
-                        <a id="lf-art-link" class="music-art" href="#" target="_blank" rel="noopener noreferrer">
-                            <img id="lf-art" src="assets/vinyl.png" alt="album art">
+                        <a id="lb-art-link" class="music-art" href="#" target="_blank" rel="noopener noreferrer">
+                            <img id="lb-art" src="assets/vinyl.png" alt="album art">
                         </a>
                         <div class="music-details">
-                            <a id="lf-track" class="track-name" href="#" target="_blank" rel="noopener noreferrer">Loading...</a>
-                            <div id="lf-artist" class="artist-name">---</div>
+                            <a id="lb-track" class="track-name" href="#" target="_blank" rel="noopener noreferrer">Loading...</a>
+                            <div id="lb-artist" class="artist-name">---</div>
                         </div>
 
                     </div>
@@ -341,87 +341,166 @@
     </script>
 
     <script>
-        const workerUrl = "https://moonweft-music.meledo.workers.dev/music";
-        function updateLastFM() {
-            fetch(workerUrl)
-                .then(res => res.json())
-                .then(data => {
-                    const track = data.recenttracks.track[0];
-                    if (!track) return;
+        const listenBrainzUser = 'meledo';
+        const listenBrainzApi = 'https://api.listenbrainz.org/1/user/' + encodeURIComponent(listenBrainzUser);
 
-                    const isPlaying = track['@attr'] && track['@attr'].nowplaying === 'true';
+        let listenBrainzRequestId = 0;
 
-                    // Try different image sizes as fallbacks if the preferred size is missing
-                    const artUrl = (track.image[3] && track.image[3]['#text']) || // extralarge
-                        (track.image[2] && track.image[2]['#text']) || // large
-                        (track.image[1] && track.image[1]['#text']) || // medium
-                        (track.image[0] && track.image[0]['#text']);   // small
-
-                    const currentTrackName = document.getElementById('lf-track').textContent;
-
-                    const trackEl = document.getElementById('lf-track');
-                    const artistEl = document.getElementById('lf-artist');
-                    const artLink = document.getElementById('lf-art-link');
-                    const ytQuery = encodeURIComponent(`${track.artist['#text']} - ${track.name}`);
-                    const ytUrl = `https://www.youtube.com/results?search_query=${ytQuery}`;
-
-                    trackEl.textContent = track.name;
-                    trackEl.href = ytUrl;
-                    trackEl.setAttribute('data-tooltip', track.name);
-
-                    if (artLink) {
-                        artLink.href = ytUrl;
-                        artLink.setAttribute('data-tooltip', 'Listen on YouTube');
-                    }
-
-                    if (artistEl) {
-                        artistEl.textContent = track.artist['#text'];
-                        artistEl.setAttribute('data-tooltip', track.artist['#text']);
-                    }
-
-                    document.getElementById('lf-status').textContent = isPlaying ? "[LISTENING NOW]" : "[RECENTLY LISTENED]";
-
-                    const imgElement = document.getElementById('lf-art');
-
-                    const setArtFallback = () => {
-                        if (track.name !== currentTrackName) {
-                            imgElement.src = 'assets/vinyl.png';
-                        }
-                    };
-
-                    // Check if art exists and is not Last.fm's default grey star placeholder
-                    if (artUrl && !artUrl.includes('2a96cbd8b46e442fc41c2b86b821562f')) {
-                        imgElement.src = artUrl;
-                    } else {
-                        // Secondary fallback: iTunes API
-                        const query = track.artist['#text'] + ' ' + track.name;
-                        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=1`)
-                            .then(r => r.json())
-                            .then(itunesData => {
-                                if (itunesData.results && itunesData.results.length > 0) {
-                                    // Replace 100x100 with 300x300 for higher quality
-                                    imgElement.src = itunesData.results[0].artworkUrl100.replace('100x100bb', '300x300bb');
-                                } else {
-                                    setArtFallback();
-                                }
-                            })
-                            .catch(() => setArtFallback());
-                    }
-
-                    const icon = document.querySelector('.music-icon');
-                    if (isPlaying) {
-                        icon.style.animation = "blink 1s infinite";
-                        document.getElementById('lf-status').style.color = "#a6e3a1";
-                    } else {
-                        icon.style.animation = "none";
-                        document.getElementById('lf-status').style.color = "var(--accent)";
-                    }
-                })
-                .catch(err => console.error("Worker error:", err));
+        function setListenBrainzUnavailable(trackEl, artistEl, artLink, imgElement, icon) {
+            trackEl.textContent = 'offline';
+            trackEl.href = '#';
+            trackEl.setAttribute('data-tooltip', 'Music feed unavailable');
+            artistEl.textContent = '---';
+            artistEl.setAttribute('data-tooltip', 'Music feed unavailable');
+            if (artLink) {
+                artLink.href = '#';
+                artLink.setAttribute('data-tooltip', 'Music feed unavailable');
+            }
+            imgElement.src = 'assets/vinyl.png';
+            const statusEl = document.getElementById('lb-status');
+            statusEl.textContent = '[UNAVAILABLE]';
+            statusEl.style.color = 'var(--accent)';
+            icon.style.animation = 'none';
         }
 
-        const artLinkInit = document.getElementById('lf-art-link');
-        const trackLinkInit = document.getElementById('lf-track');
+        async function fetchListenBrainzJson(url) {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }
+
+        async function updateListenBrainz() {
+            const requestId = ++listenBrainzRequestId;
+            const trackEl = document.getElementById('lb-track');
+            const artistEl = document.getElementById('lb-artist');
+            const artLink = document.getElementById('lb-art-link');
+            const imgElement = document.getElementById('lb-art');
+            const statusEl = document.getElementById('lb-status');
+            const icon = document.querySelector('.music-icon');
+            if (!trackEl || !artistEl || !imgElement || !statusEl || !icon) return;
+
+            let track = null;
+            let isPlaying = false;
+
+            try {
+                const data = await fetchListenBrainzJson(`${listenBrainzApi}/playing-now`);
+                const listens = data && data.payload && Array.isArray(data.payload.listens) ? data.payload.listens : [];
+                if (listens.length > 0) {
+                    track = listens[0];
+                    isPlaying = true;
+                }
+            } catch (err) {
+                console.warn('ListenBrainz playing-now request failed:', err);
+            }
+
+            if (!track) {
+                try {
+                    const data = await fetchListenBrainzJson(`${listenBrainzApi}/listens?count=1`);
+                    const listens = data && data.payload && Array.isArray(data.payload.listens) ? data.payload.listens : [];
+                    if (listens.length > 0) {
+                        track = listens[0];
+                    }
+                } catch (err) {
+                    console.warn('ListenBrainz recent-listens request failed:', err);
+                }
+            }
+
+            // Ignore stale responses from an older polling cycle.
+            if (requestId !== listenBrainzRequestId) return;
+
+            const metadata = track && track.track_metadata;
+            if (!metadata || !metadata.track_name || !metadata.artist_name) {
+                setListenBrainzUnavailable(trackEl, artistEl, artLink, imgElement, icon);
+                return;
+            }
+
+            const mapping = metadata.mbid_mapping || {};
+            const additionalInfo = metadata.additional_info || {};
+            const trackName = metadata.track_name;
+            const artistName = metadata.artist_name;
+
+            let listenUrl = additionalInfo.origin_url;
+            let listenLabel = additionalInfo.music_service_name
+                ? `Listen on ${additionalInfo.music_service_name}`
+                : 'Listen to track';
+            if (!listenUrl && mapping.recording_mbid) {
+                listenUrl = `https://musicbrainz.org/recording/${mapping.recording_mbid}`;
+                listenLabel = 'View on MusicBrainz';
+            }
+            if (!listenUrl) {
+                listenUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${artistName} - ${trackName}`)}`;
+                listenLabel = 'Listen on YouTube';
+            }
+
+            let artUrl = '';
+            if (mapping.caa_id && mapping.caa_release_mbid) {
+                artUrl = `https://archive.org/download/mbid-${mapping.caa_release_mbid}/mbid-${mapping.caa_release_mbid}-${mapping.caa_id}_thumb500.jpg`;
+            } else if (mapping.release_mbid) {
+                artUrl = `https://coverartarchive.org/release/${mapping.release_mbid}/front-500`;
+            }
+
+            trackEl.textContent = trackName;
+            trackEl.href = listenUrl;
+            trackEl.setAttribute('data-tooltip', `${trackName} — ${artistName}`);
+
+            if (artLink) {
+                artLink.href = listenUrl;
+                artLink.setAttribute('data-tooltip', listenLabel);
+            }
+
+            artistEl.textContent = artistName;
+            artistEl.setAttribute('data-tooltip', artistName);
+
+            statusEl.textContent = isPlaying ? '[LISTENING NOW]' : '[RECENTLY LISTENED]';
+
+            const setArtFallback = () => {
+                if (requestId === listenBrainzRequestId) {
+                    imgElement.src = 'assets/vinyl.png';
+                }
+            };
+            const fetchItunesArt = () => {
+                const query = `${artistName} ${trackName}`;
+                fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=1`)
+                    .then(r => r.json())
+                    .then(itunesData => {
+                        if (requestId !== listenBrainzRequestId) return;
+                        if (itunesData.results && itunesData.results.length > 0) {
+                            // Replace 100x100 with 300x300 for higher quality
+                            imgElement.src = itunesData.results[0].artworkUrl100.replace('100x100bb', '300x300bb');
+                        } else {
+                            setArtFallback();
+                        }
+                    })
+                    .catch(() => setArtFallback());
+            };
+            let usedItunesFallback = false;
+            imgElement.onerror = () => {
+                if (!usedItunesFallback) {
+                    usedItunesFallback = true;
+                    fetchItunesArt();
+                } else {
+                    setArtFallback();
+                }
+            };
+
+            if (artUrl) {
+                imgElement.src = artUrl;
+            } else {
+                usedItunesFallback = true;
+                fetchItunesArt();
+            }
+
+            if (isPlaying) {
+                icon.style.animation = 'blink 1s infinite';
+                statusEl.style.color = '#a6e3a1';
+            } else {
+                icon.style.animation = 'none';
+                statusEl.style.color = 'var(--accent)';
+            }
+        }
+
+        const artLinkInit = document.getElementById('lb-art-link');
+        const trackLinkInit = document.getElementById('lb-track');
         [artLinkInit, trackLinkInit].forEach(link => {
             if (!link) return;
             link.addEventListener('click', (e) => {
@@ -432,8 +511,8 @@
             });
         });
 
-        updateLastFM();
-        setInterval(updateLastFM, 60000); 
+        updateListenBrainz();
+        setInterval(updateListenBrainz, 60000);
     </script>
 
     <script>
