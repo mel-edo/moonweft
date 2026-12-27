@@ -89,17 +89,13 @@
                 <div class="rack-screw bottom-right"></div>
             </nav>
 
-            <section class="notes-index" aria-label="Notes archive and tag filters">
-                <div class="notes-index-header">
-                    <span class="notes-index-title">SIGNAL ROUTER</span>
-                    <span class="notes-index-count" id="notes-count">-- TRANSMISSIONS</span>
-                </div>
-                <div class="tag-filter" id="tag-filter" role="group" aria-label="Filter notes by tag"></div>
-                <div class="notes-archive" id="notes-archive" aria-label="Notes archive"></div>
-            </section>
-
             <main class="pedalboard">
                 <div class="cable-line"></div>
+
+                <div class="channel-bar" aria-label="Filter notes by tag">
+                    <div class="tag-filter" id="tag-filter" role="group" aria-label="Filter notes by tag"></div>
+                    <span class="notes-index-count" id="notes-count">-- TRANSMISSIONS</span>
+                </div>
 
                 <div id="notes-list">
                     <article class="pedal-box">
@@ -189,11 +185,6 @@
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[ch]));
 
-            const getYear = dateStr => {
-                const match = String(dateStr || '').match(/\b\d{4}\b/);
-                return match ? match[0] : '----';
-            };
-
             fetch('data/notes.json')
                 .then(res => res.json())
                 .then(data => {
@@ -233,7 +224,6 @@
                 currentBank = 1;
                 renderTagFilter();
                 renderBank(currentBank);
-                renderArchive();
                 const countEl = document.getElementById('notes-count');
                 if (countEl) {
                     countEl.textContent = `${filteredNotes.length} / ${allNotes.length} TRANSMISSIONS`;
@@ -295,46 +285,6 @@
                 document.getElementById('current-bank-num').innerText = String(bank).padStart(3, '0');
                 document.getElementById('prev-btn').disabled = (bank === 1);
                 document.getElementById('next-btn').disabled = (end >= filteredNotes.length);
-            }
-
-            function renderArchive() {
-                const container = document.getElementById('notes-archive');
-                if (!container) return;
-
-                if (filteredNotes.length === 0) {
-                    container.innerHTML = `<div class="archive-empty">NO MATCHING TRANSMISSIONS IN ARCHIVE</div>`;
-                    return;
-                }
-
-                const byYear = new Map();
-                filteredNotes.forEach(note => {
-                    const year = getYear(note.date);
-                    if (!byYear.has(year)) byYear.set(year, []);
-                    byYear.get(year).push(note);
-                });
-
-                const years = Array.from(byYear.keys()).sort((a, b) => Number(b) - Number(a));
-                const filterLabel = activeTag === 'all' ? 'ALL' : activeTag.toUpperCase();
-
-                container.innerHTML = `
-                    <div class="archive-label">ARCHIVE // ${escapeHtml(filterLabel)}</div>
-                    ${years.map(year => `
-                        <div class="archive-year">
-                            <div class="archive-year-label">${escapeHtml(year)}</div>
-                            <ul class="archive-list">
-                                ${byYear.get(year).map(note => `
-                                    <li>
-                                        <a class="archive-link" href="${escapeHtml(note.url)}">
-                                            <span class="archive-date">${escapeHtml(note.date)}</span>
-                                            <span class="archive-title">${escapeHtml(note.title)}</span>
-                                            ${note.readTime ? `<span class="archive-meta">~${escapeHtml(note.readTime)}M</span>` : ''}
-                                        </a>
-                                    </li>
-                                `).join('')}
-                            </ul>
-                        </div>
-                    `).join('')}
-                `;
             }
 
             document.getElementById('tag-filter').addEventListener('click', (e) => {

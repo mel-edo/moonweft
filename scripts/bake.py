@@ -91,7 +91,7 @@ def build_post_navigation(older_post, newer_post):
             '<span class="post-nav-label">← OLDER</span>'
             '<span class="post-nav-title">{title}</span>'
             '</a>'.format(
-                url=html.escape(older_post['url']),
+                url=html.escape(quote(older_post['filename']), quote=True),
                 title=html.escape(older_post['title']),
             )
         )
@@ -101,7 +101,7 @@ def build_post_navigation(older_post, newer_post):
             '<span class="post-nav-label">NEWER →</span>'
             '<span class="post-nav-title">{title}</span>'
             '</a>'.format(
-                url=html.escape(newer_post['url']),
+                url=html.escape(quote(newer_post['filename']), quote=True),
                 title=html.escape(newer_post['title']),
             )
         )

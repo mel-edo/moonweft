@@ -354,41 +354,28 @@ h1 {
 .bottom-right-1 { bottom: 10px; right: 10px; }
 .bottom-right { bottom: 10px; right: 10px; }
 
-/* --- NOTES INDEX / FILTER + ARCHIVE --- */
-.notes-index {
+/* --- CHANNEL / TAG FILTER STRIP --- */
+.channel-bar {
     position: relative;
-    background: #242530;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
-    border: 2px solid #585b70;
-    border-bottom-color: #181825;
-    border-radius: 4px;
-    padding: 16px 20px 18px;
-    margin-bottom: 30px;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
-}
-
-.notes-index-header {
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
     flex-wrap: wrap;
-    border-bottom: 1px dashed #45475a;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    font-family: 'JetBrains Mono', monospace;
-    letter-spacing: 1px;
-}
-
-.notes-index-title {
-    color: var(--bocchi-pink);
-    font-weight: 800;
-    font-size: 0.85rem;
+    gap: 10px 14px;
+    background: #181825;
+    border: 1px dashed #45475a;
+    border-left: 3px solid var(--nijika-yellow);
+    padding: 10px 14px;
+    margin-bottom: 28px;
 }
 
 .notes-index-count {
     color: #6c7086;
-    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.5px;
+    margin-left: auto;
 }
 
 .tag-filter {
@@ -396,11 +383,10 @@ h1 {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
 }
 
 .tag-filter::before {
-    content: 'FILTER >';
+    content: 'CH //';
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
     color: var(--nijika-yellow);
@@ -412,13 +398,13 @@ h1 {
 .tag-btn {
     font: inherit;
     cursor: pointer;
-    background: #181825;
+    background: #11111b;
     color: var(--ryo-blue);
     border: 1px solid #45475a;
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 2px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     letter-spacing: 0.5px;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -446,88 +432,6 @@ h1 {
 .tag-btn {
     padding: 2px 6px;
     font-size: 0.68rem;
-}
-
-.notes-archive {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
-}
-
-.archive-label {
-    grid-column: 1 / -1;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    color: var(--nijika-yellow);
-    letter-spacing: 1px;
-}
-
-.archive-year {
-    background: rgba(13, 13, 21, 0.72);
-    border: 1px solid #313244;
-    padding: 8px 12px 10px;
-}
-
-.archive-year-label {
-    font-family: 'Teko', sans-serif;
-    font-size: 1.5rem;
-    line-height: 1;
-    color: var(--nijika-yellow);
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-}
-
-.archive-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.archive-link {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 2px 8px;
-    text-decoration: none;
-    color: var(--text-main);
-    padding: 4px 0;
-    border-bottom: 1px dashed #313244;
-}
-
-.archive-link:hover .archive-title {
-    color: var(--bocchi-pink);
-}
-
-.archive-date {
-    grid-column: 1 / -1;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    color: var(--ryo-blue);
-    letter-spacing: 0.5px;
-}
-
-.archive-title {
-    font-family: 'Teko', sans-serif;
-    font-size: 1.15rem;
-    line-height: 1;
-    letter-spacing: 0.5px;
-    transition: color 0.15s;
-}
-
-.archive-meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.62rem;
-    color: #6c7086;
-}
-
-.archive-empty {
-    grid-column: 1 / -1;
-    color: #6c7086;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
 }
 
 .read-time {
@@ -974,7 +878,7 @@ h1 {
     margin: 0 auto;
     position: relative;
     box-shadow: inset 0 0 20px #000;
-    overflow: hidden;
+    overflow: clip;
     width: 100%;
     box-sizing: border-box;
 }
